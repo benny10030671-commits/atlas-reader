@@ -1,0 +1,8 @@
+*
+!index.html
+!reader.js
+!.gitattributes
+!.gitignore
+!.nojekyll
+!content/
+!content/*.bin
