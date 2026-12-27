@@ -26,7 +26,7 @@
    if(pool.has(id)){const u=pool.get(id);pool.delete(id);pool.set(id,u);return u}
    if(pending.has(id))return pending.get(id);
    const p=fetchObject(data.files[id]).then(buf=>{
-    const u=URL.createObjectURL(new Blob([buf],{type:id.startsWith('mp')?'audio/mpeg':'image/jpeg'}));
+    const u=URL.createObjectURL(new Blob([buf],{type:id.startsWith('mp')?'audio/mpeg':data.png?.includes(id)?'image/png':'image/jpeg'}));
     pool.set(id,u);
     if(pool.size>72)for(const [k,v] of pool){
      if(pool.size<=56)break;
