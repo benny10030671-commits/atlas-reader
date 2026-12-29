@@ -12,14 +12,19 @@
   const key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt']);
   bytes.fill(0);token='';
   const enc=new TextEncoder();
+  // The encrypted catalog identifies the objects stored outside the Pages build.
+  const remote=new Set();
+  const mediaRoot='https://raw.githubusercontent.com/benny10030671-commits/atlas-reader/d37a1fdc3fb4038c027dda00dfdff2b270fffbed/content/';
   async function fetchObject(id){
    if(!/^[a-f0-9]{32}$|^book$/.test(id))throw Error('file');
-   const r=await fetch('content/'+id+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+   const path=(remote.has(id)?mediaRoot:'content/')+id+'.bin';
+   const r=await fetch(path,{credentials:'omit',referrerPolicy:'no-referrer',cache:id==='book'?'no-cache':'default'});
    if(!r.ok)throw Error('network');
    const a=new Uint8Array(await r.arrayBuffer());
    return crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12),additionalData:enc.encode(id)},key,a.subarray(12))
   }
   const data=JSON.parse(new TextDecoder().decode(await fetchObject('book')));
+  for(const id of data.remote||[])remote.add(id);
   const pool=new Map(),pending=new Map();
   const get=async id=>{
    if(!Object.hasOwn(data.files,id))throw Error('entry');
